@@ -4,7 +4,15 @@ A lightweight, touch-first home interface for the Apple iPad 2 (A1396), targetin
 
 ## Current version
 
-Version 0.3 adds browser-tab SVG branding and best-effort persistence for the selected language and dark-mode preference using localStorage. If browser storage is unavailable or blocked, LY218 continues to run with default preferences.
+Version 0.4 adds a Device Test Lab with manual PASS/FAIL checks, browser environment diagnostics, and a user-controlled Demo Mode. Preferences and test records use best-effort localStorage.
+
+## Version 0.4 features
+
+- Open **Settings → Device Test Lab** to inspect viewport and browser details and record manual test results.
+- The lab does not infer the iPad model from the user-agent string. Physical iPad 2 A1396 verification remains a manual device test.
+- **Demo Mode** adds a visible demo indicator. It is a presentation mode only and does not provide native iOS capabilities.
+- Browser remains a link/search launcher. PDF, Files, Media, and Cloud remain prototypes.
+- Clearing Safari website data may remove locally stored preferences and test results.
 
 ## Application files
 
