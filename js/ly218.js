@@ -27,7 +27,7 @@
     media: { title:"Media", code:"MEDIA" },
     cloud: { title:"LY218 Cloud", code:"CLOUD" },
     settings: { title:"Settings", code:"SETTINGS" },
-    library: { title:"App Library", code:"LIBRARY" }
+    library: { title:"App Library", code:"LIBRARY" }, testlab: { title:"Device Test Lab", code:"TEST LAB" }
   };
   function byId(id) { return document.getElementById(id); }
   function tr(en, ar) { return lang === "ar" ? ar : en; }
@@ -80,8 +80,10 @@
       html = '<h2>'+tr("Media Center","مركز الوسائط")+'</h2><p>'+tr("A simple media dashboard is planned. Playback compatibility depends on the formats supported by iOS 9.3.5.","لوحة وسائط بسيطة قيد التخطيط. توافق التشغيل يعتمد على الصيغ التي يدعمها iOS 9.3.5.")+'</p><div class="module-card"><strong>'+tr("Compatibility first","التوافق أولاً")+'</strong><p>'+tr("We will test local audio and video formats on the actual iPad before adding controls.","سنختبر صيغ الصوت والفيديو المحلية على الجهاز نفسه قبل إضافة أدوات التحكم.")+'</p></div>';
     } else if (name === "cloud") {
       html = '<h2>LY218 Cloud</h2><p>'+tr("Cloud storage needs a secure service and account integration. No files are uploaded by this prototype.","التخزين السحابي يحتاج خدمة آمنة وربطاً بالحساب. هذا النموذج لا يرفع أي ملفات.")+'</p><div class="module-card"><strong>HTTPS</strong><p>'+tr("A secure server connection will be required for a future cloud module.","ستكون هناك حاجة إلى اتصال آمن بالخادم في وحدة التخزين المستقبلية.")+'</p></div>';
+    } else if (name === "testlab") {
+      html = renderTestLab();
     } else if (name === "settings") {
-      html = '<h2>'+tr("Personalize LY218","تخصيص LY218")+'</h2><div class="setting-row"><span>'+tr("Language","اللغة")+'</span><button id="settingLanguage" class="action-button secondary-action" type="button">'+(lang === "en" ? "العربية" : "English")+'</button></div><div class="setting-row"><span>'+tr("Appearance","المظهر")+'</span><button id="themeButton" class="action-button secondary-action" type="button">'+tr("Toggle dark mode","تبديل الوضع الداكن")+'</button></div><div class="setting-row"><span>'+tr("Device profile","ملف الجهاز")+'</span><strong class="setting-value">iPad 2 · A1396</strong></div><div class="module-card"><p>'+tr("LY218 is a web-based interface, not a replacement for SpringBoard or iOS.","LY218 واجهة مبنية بتقنيات الويب وليست بديلاً عن SpringBoard أو نظام iOS.")+'</p></div>';
+      html = '<h2>'+tr("Personalize LY218","تخصيص LY218")+'</h2><div class="setting-row"><span>'+tr("Language","اللغة")+'</span><button id="settingLanguage" class="action-button secondary-action" type="button">'+(lang === "en" ? "العربية" : "English")+'</button></div><div class="setting-row"><span>'+tr("Appearance","المظهر")+'</span><button id="themeButton" class="action-button secondary-action" type="button">'+tr("Toggle dark mode","تبديل الوضع الداكن")+'</button></div><div class="setting-row"><span>'+tr("Demo mode","الوضع التجريبي")+'</span><button id="demoModeButton" class="action-button secondary-action" type="button">'+tr("Toggle demo mode","تبديل الوضع التجريبي")+'</button></div><div class="setting-row"><span>'+tr("Device Test Lab","مختبر اختبار الجهاز")+'</span><button id="testLabButton" class="action-button" type="button">'+tr("Open tests","فتح الاختبارات")+'</button></div><div class="setting-row"><span>'+tr("Device profile","ملف الجهاز")+'</span><strong class="setting-value">iPad 2 · A1396</strong></div><div class="module-card"><p>'+tr("LY218 is a web-based interface, not a replacement for SpringBoard or iOS.","LY218 واجهة مبنية بتقنيات الويب وليست بديلاً عن SpringBoard أو نظام iOS.")+'</p></div>';
     } else {
       html = '<h2>'+tr("App Library","مكتبة التطبيقات")+'</h2><p>'+tr("Choose a module from the home screen. Modules will be enabled as they are implemented and tested.","اختر وحدة من الشاشة الرئيسية. ستُفعّل الوحدات بعد تنفيذها واختبارها.")+'</p>';
     }
@@ -105,6 +107,8 @@
     if (name === "settings") {
       byId("settingLanguage").onclick = function () { setLanguage(lang === "en" ? "ar" : "en"); };
       byId("themeButton").onclick = function () { document.body.className = document.body.className.indexOf("dark-mode") === -1 ? "dark-mode" : ""; savePreferences(); };
+      byId("demoModeButton").onclick = function () { var on = document.body.className.indexOf("demo-mode") !== -1; document.body.className = on ? document.body.className.replace(" demo-mode", "") : document.body.className + " demo-mode"; showNotice(tr("Demo presentation toggled.","تم تبديل مظهر العرض التجريبي.")); };
+      byId("testLabButton").onclick = function () { openModule("testlab"); };
     }
   }
   function renderTestLab() {
