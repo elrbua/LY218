@@ -1,0 +1,26 @@
+# Operating system / editor noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Temporary and backup files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Logs
+*.log
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Build / packaging output
+dist/
+build/
+coverage/
