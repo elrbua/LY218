@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LY218">
+  <meta name="format-detection" content="telephone=no">
+  <title>LY218 OS — Home</title>
+  <link rel="stylesheet" href="css/ly218.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="homeButton" type="button"><span class="brand-mark">L</span><span>LY218</span></button>
+      <div class="top-status">
+        <span class="status-pill"><i class="dot"></i><span data-en="Local mode" data-ar="وضع محلي">Local mode</span></span>
+        <span id="clock" class="clock">--:--</span>
+        <button id="languageButton" class="lang-button" type="button">عربي</button>
+      </div>
+    </header>
+
+    <main id="homeScreen" class="main-content">
+      <section class="welcome-panel glass">
+        <div class="welcome-copy">
+          <div class="eyebrow" data-en="YOUR SPACE, REIMAGINED" data-ar="مساحتك الرقمية، برؤية جديدة">YOUR SPACE, REIMAGINED</div>
+          <h1 data-en="Good to see you." data-ar="أهلاً بعودتك.">Good to see you.</h1>
+          <p id="dateLine">A calmer way to use your iPad.</p>
+          <div class="welcome-actions">
+            <button class="primary-button" data-app="browser" type="button"><span class="button-symbol">↗</span><span data-en="Open Browser" data-ar="افتح المتصفح">Open Browser</span></button>
+            <button class="quiet-button" data-app="library" type="button" data-en="App library" data-ar="مكتبة التطبيقات">App library</button>
+          </div>
+        </div>
+        <div class="time-card">
+          <div class="time-label" data-en="TODAY" data-ar="اليوم">TODAY</div>
+          <div id="bigTime" class="big-time">--:--</div>
+          <div id="dayName" class="day-name">Welcome</div>
+          <div class="orbital"><span></span><span></span><span></span></div>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div><span class="section-kicker" data-en="YOUR WORKSPACE" data-ar="مساحة العمل">YOUR WORKSPACE</span><h2 data-en="Quick access" data-ar="وصول سريع">Quick access</h2></div>
+        <button id="allAppsButton" class="text-button" type="button" data-en="All apps →" data-ar="كل التطبيقات ←">All apps →</button>
+      </section>
+
+      <section id="appGrid" class="app-grid">
+        <button class="app-tile glass" data-app="browser" type="button"><span class="app-icon browser-icon">◎</span><span class="app-name">LY218 Browser</span><span class="app-sub" data-en="Web shortcuts" data-ar="اختصارات الويب">Web shortcuts</span></button>
+        <button class="app-tile glass" data-app="pdf" type="button"><span class="app-icon pdf-icon">PDF</span><span class="app-name">PDF Reader</span><span class="app-sub" data-en="Open PDF files" data-ar="فتح ملفات PDF">Open PDF files</span></button>
+        <button class="app-tile glass" data-app="files" type="button"><span class="app-icon files-icon">▤</span><span class="app-name" data-en="Files" data-ar="الملفات">Files</span><span class="app-sub" data-en="Local file access" data-ar="الوصول للملفات">Local file access</span></button>
+        <button class="app-tile glass" data-app="media" type="button"><span class="app-icon media-icon">▶</span><span class="app-name" data-en="Media" data-ar="الوسائط">Media</span><span class="app-sub" data-en="Audio & video" data-ar="الصوت والفيديو">Audio & video</span></button>
+        <button class="app-tile glass" data-app="cloud" type="button"><span class="app-icon cloud-icon">☁</span><span class="app-name">LY218 Cloud</span><span class="app-sub" data-en="Cloud workspace" data-ar="مساحة سحابية">Cloud workspace</span></button>
+        <button class="app-tile glass" data-app="settings" type="button"><span class="app-icon settings-icon">⚙</span><span class="app-name" data-en="Settings" data-ar="الإعدادات">Settings</span><span class="app-sub" data-en="Personalize LY218" data-ar="تخصيص LY218">Personalize LY218</span></button>
+      </section>
+
+      <section class="bottom-row">
+        <div class="note-panel glass"><span class="note-icon">✦</span><div><strong data-en="Built for iPad 2." data-ar="مصمّم لـ iPad 2.">Built for iPad 2.</strong><p data-en="A lightweight home experience for iOS 9.3.5." data-ar="واجهة رئيسية خفيفة لنظام iOS 9.3.5.">A lightweight home experience for iOS 9.3.5.</p></div></div>
+        <div class="dock glass">
+          <button data-app="browser" type="button" aria-label="Browser">◎</button>
+          <button data-app="pdf" type="button" aria-label="PDF">PDF</button>
+          <button data-app="media" type="button" aria-label="Media">▶</button>
+          <button data-app="settings" type="button" aria-label="Settings">⚙</button>
+        </div>
+      </section>
+    </main>
+
+    <section id="moduleScreen" class="module-screen glass" style="display:none">
+      <div class="module-head">
+        <button id="backButton" class="back-button" type="button"><span data-en="← Home" data-ar="الرئيسية ←">← Home</span></button>
+        <div class="module-brand">LY218 <span id="moduleVersion">MODULE</span></div>
+      </div>
+      <div id="moduleContent" class="module-content"></div>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <footer><span>LY218 OS <b>0.2</b></span><span data-en="iPad 2 · iOS 9.3.5 · A1396" data-ar="iPad 2 · iOS 9.3.5 · A1396">iPad 2 · iOS 9.3.5 · A1396</span></footer>
+  </div>
+  <script src="js/ly218.js"></script>
+</body>
+</html>
