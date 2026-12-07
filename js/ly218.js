@@ -3,6 +3,7 @@
   var lang = "en";
   var noticeTimer = null;
   var storageKey = "ly218.preferences";
+  var demoMode = false;
   function readPreferences() {
     try {
       var raw = window.localStorage.getItem(storageKey);
@@ -14,7 +15,8 @@
     try {
       window.localStorage.setItem(storageKey, JSON.stringify({
         language: lang,
-        darkMode: document.body.className.indexOf("dark-mode") !== -1
+        darkMode: document.body.className.indexOf("dark-mode") !== -1,
+        demoMode: demoMode
       }));
     } catch (ignore) {
       showNotice(tr("Preferences could not be saved in this browser.","تعذر حفظ التفضيلات في هذا المتصفح."));
@@ -107,7 +109,7 @@
     if (name === "settings") {
       byId("settingLanguage").onclick = function () { setLanguage(lang === "en" ? "ar" : "en"); };
       byId("themeButton").onclick = function () { document.body.className = document.body.className.indexOf("dark-mode") === -1 ? "dark-mode" : ""; savePreferences(); };
-      byId("demoModeButton").onclick = function () { var on = document.body.className.indexOf("demo-mode") !== -1; document.body.className = on ? document.body.className.replace(" demo-mode", "") : document.body.className + " demo-mode"; showNotice(tr("Demo presentation toggled.","تم تبديل مظهر العرض التجريبي.")); };
+      byId("demoModeButton").onclick = function () { demoMode = !demoMode; savePreferences(); renderModule("settings"); showNotice(demoMode ? tr("Demo mode enabled.","تم تفعيل الوضع التجريبي.") : tr("Demo mode disabled.","تم إيقاف الوضع التجريبي.")); };
       byId("testLabButton").onclick = function () { openModule("testlab"); };
     }
   }
@@ -115,7 +117,7 @@
     var ua = navigator.userAgent || 'Unavailable';
     var w = window.innerWidth || document.documentElement.clientWidth || 0;
     var h = window.innerHeight || document.documentElement.clientHeight || 0;
-    var html = '<h2>LY218 Device Test Lab</h2><p>Run these checks on the physical iPad. Browser detection alone cannot verify the device model.</p>';
+    var html = '<h2>'+tr("LY218 Device Test Lab","مختبر اختبار جهاز LY218")+'</h2><p>'+tr("Run these checks on the physical iPad. Browser detection alone cannot verify the device model.","نفّذ هذه الاختبارات على iPad نفسه. لا يمكن لتعرّف المتصفح وحده تأكيد طراز الجهاز.")+'</p>';
     html += '<div class="module-card"><strong>Browser environment</strong><p>Viewport: ' + w + ' × ' + h + ' px</p><p>Screen: ' + screen.width + ' × ' + screen.height + ' px</p><p>User agent: ' + String(ua).split('&').join('&amp;').split('<').join('&lt;') + '</p><p>Target device: NOT VERIFIED — test on iPad 2 A1396.</p></div>';
     html += '<div class="module-card"><strong>Manual checks</strong><p>Mark PASS only after checking this item on the iPad.</p>';
     var items = [['layout','Layout / viewport'],['touch','Touch navigation'],['rtl','Arabic RTL'],['ltr','English LTR'],['storage','Preference saving'],['orientation','Portrait / landscape']];
@@ -142,6 +144,8 @@
     var preferences = readPreferences();
     bindEvents();
     if (preferences.darkMode) { document.body.className = "dark-mode"; }
+    demoMode = preferences.demoMode === true;
+    if (demoMode) { document.body.className += " demo-mode"; }
     setLanguage(preferences.language === "ar" ? "ar" : "en", false);
     updateClock();
     window.setInterval(updateClock, 30000);
