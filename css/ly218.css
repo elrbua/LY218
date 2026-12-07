@@ -119,3 +119,13 @@ button:focus, input:focus, a:focus {
   .welcome-copy p { max-width:52%; }
   .app-tile { min-height:120px; }
 }
+
+/* LY218 0.4: Device Test Lab and demo-mode indicators. */
+.test-row { overflow:hidden; padding:11px 0; border-bottom:1px solid rgba(145,169,199,.2); }
+.test-row strong { display:inline-block; min-width:180px; }
+.test-row span { display:inline-block; min-width:90px; color:#8493a7; font-size:11px; }
+.test-row .action-button { margin:4px 4px 0 0; }
+body.demo-mode .app-shell:after { content:'DEMO MODE'; position:fixed; right:12px; bottom:8px; z-index:20; padding:5px 9px; border-radius:8px; background:#789bc8; color:#fff; font-size:10px; letter-spacing:1px; }
+html[dir='rtl'] body.demo-mode .app-shell:after { right:auto; left:12px; }
+body.dark-mode .test-row span { color:#c0ccda; }
+@media (max-width:650px) { .test-row strong,.test-row span { display:block; min-width:0; margin-bottom:5px; } }
