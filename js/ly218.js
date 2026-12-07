@@ -1,7 +1,25 @@
-/* LY218 OS 0.2 — ES5 JavaScript for legacy iOS Safari. */
+/* LY218 OS 0.3 — ES5 JavaScript for legacy iOS Safari. */
 (function () {
   var lang = "en";
   var noticeTimer = null;
+  var storageKey = "ly218.preferences";
+  function readPreferences() {
+    try {
+      var raw = window.localStorage.getItem(storageKey);
+      if (raw) { return JSON.parse(raw); }
+    } catch (ignore) {}
+    return {};
+  }
+  function savePreferences() {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify({
+        language: lang,
+        darkMode: document.body.className.indexOf("dark-mode") !== -1
+      }));
+    } catch (ignore) {
+      showNotice(tr("Preferences could not be saved in this browser.","تعذر حفظ التفضيلات في هذا المتصفح."));
+    }
+  }
   var modules = {
     browser: { title:"LY218 Browser", code:"BROWSER" },
     pdf: { title:"PDF Reader", code:"DOCUMENTS" },
@@ -31,11 +49,12 @@
     if (noticeTimer) { window.clearTimeout(noticeTimer); }
     noticeTimer = window.setTimeout(function () { box.style.display = "none"; }, 2800);
   }
-  function setLanguage(next) {
+  function setLanguage(next, shouldSave) {
     lang = next; document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     var nodes = document.querySelectorAll("[data-en]"), i, node, value;
     for (i = 0; i < nodes.length; i++) { node = nodes[i]; value = node.getAttribute("data-" + lang); if (value !== null) { node.innerHTML = value; } }
     setText("languageButton", lang === "en" ? "عربي" : "English"); updateClock();
+    if (shouldSave !== false) { savePreferences(); }
     if (byId("moduleScreen").style.display !== "none" && currentModule) { renderModule(currentModule); }
   }
   var currentModule = null;
@@ -85,7 +104,7 @@
     }
     if (name === "settings") {
       byId("settingLanguage").onclick = function () { setLanguage(lang === "en" ? "ar" : "en"); };
-      byId("themeButton").onclick = function () { document.body.className = document.body.className.indexOf("dark-mode") === -1 ? "dark-mode" : ""; };
+      byId("themeButton").onclick = function () { document.body.className = document.body.className.indexOf("dark-mode") === -1 ? "dark-mode" : ""; savePreferences(); };
     }
   }
   function bindEvents() {
@@ -96,6 +115,13 @@
     byId("backButton").onclick = showHome;
     byId("homeButton").onclick = showHome;
   }
-  function init() { bindEvents(); setLanguage("en"); updateClock(); window.setInterval(updateClock, 30000); }
+  function init() {
+    var preferences = readPreferences();
+    bindEvents();
+    if (preferences.darkMode) { document.body.className = "dark-mode"; }
+    setLanguage(preferences.language === "ar" ? "ar" : "en", false);
+    updateClock();
+    window.setInterval(updateClock, 30000);
+  }
   if (document.addEventListener) { document.addEventListener("DOMContentLoaded", init, false); } else { window.onload = init; }
 }());
