@@ -14,6 +14,17 @@ All notable project changes are recorded here.
 - Kept JavaScript in ES5 syntax and CSS within the legacy Safari compatibility approach.
 - Physical iPad 2 testing remains outstanding.
 
+## [0.4] - 2026-12-07
+
+### Added
+- Added a Device Test Lab with viewport and browser diagnostics plus manual PASS/FAIL records.
+- Added a persistent Demo Mode setting and visible demo indicator.
+- Added an explicit warning that physical target-device verification is not automatic.
+
+### Compatibility
+- Kept JavaScript ES5-compatible and CSS conservative for legacy iOS Safari.
+- Physical iPad 2 testing remains outstanding.
+
 ## [Unreleased]
 
 ### Added
