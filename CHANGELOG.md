@@ -2,6 +2,18 @@
 
 All notable project changes are recorded here.
 
+## [0.3] - 2026-12-07
+
+### Added
+- Added a lightweight SVG browser-tab icon and theme-color metadata.
+- Persisted language and dark-mode preferences when browser localStorage is available.
+- Improved keyboard focus visibility and narrow-screen layout behavior.
+- Updated the displayed application version to 0.3.
+
+### Compatibility
+- Kept JavaScript in ES5 syntax and CSS within the legacy Safari compatibility approach.
+- Physical iPad 2 testing remains outstanding.
+
 ## [Unreleased]
 
 ### Added
