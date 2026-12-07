@@ -104,3 +104,18 @@ body.dark-mode .module-input { background:#27374c; border-color:#50647e; color:#
  .app-tile { min-height:112px; padding-top:12px; }
  .app-icon { margin-bottom:7px; }
 }
+
+
+/* LY218 0.3: clearer keyboard focus and touch-sized controls. */
+button:focus, input:focus, a:focus {
+  outline:2px solid #789bc8;
+  outline-offset:2px;
+}
+@media (max-width:420px) {
+  .topbar { height:auto; min-height:42px; }
+  .top-status { font-size:11px; }
+  .welcome-panel { min-height:245px; }
+  .time-card { opacity:.92; }
+  .welcome-copy p { max-width:52%; }
+  .app-tile { min-height:120px; }
+}
