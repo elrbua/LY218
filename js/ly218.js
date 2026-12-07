@@ -107,6 +107,25 @@
       byId("themeButton").onclick = function () { document.body.className = document.body.className.indexOf("dark-mode") === -1 ? "dark-mode" : ""; savePreferences(); };
     }
   }
+  function renderTestLab() {
+    var ua = navigator.userAgent || 'Unavailable';
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    var h = window.innerHeight || document.documentElement.clientHeight || 0;
+    var html = '<h2>LY218 Device Test Lab</h2><p>Run these checks on the physical iPad. Browser detection alone cannot verify the device model.</p>';
+    html += '<div class="module-card"><strong>Browser environment</strong><p>Viewport: ' + w + ' × ' + h + ' px</p><p>Screen: ' + screen.width + ' × ' + screen.height + ' px</p><p>User agent: ' + String(ua).split('&').join('&amp;').split('<').join('&lt;') + '</p><p>Target device: NOT VERIFIED — test on iPad 2 A1396.</p></div>';
+    html += '<div class="module-card"><strong>Manual checks</strong><p>Mark PASS only after checking this item on the iPad.</p>';
+    var items = [['layout','Layout / viewport'],['touch','Touch navigation'],['rtl','Arabic RTL'],['ltr','English LTR'],['storage','Preference saving'],['orientation','Portrait / landscape']];
+    var i, saved = {};
+    try { saved = JSON.parse(localStorage.getItem('ly218.deviceTests') || '{}'); } catch (ignore) {}
+    for (i = 0; i < items.length; i++) {
+      html += '<div class="test-row"><strong>' + items[i][1] + '</strong> <span>' + (saved[items[i][0]] || 'NOT TESTED') + '</span> <button class="action-button" data-test="' + items[i][0] + '" data-result="PASS" type="button">PASS</button> <button class="action-button secondary-action" data-test="' + items[i][0] + '" data-result="FAIL" type="button">FAIL</button></div>';
+    }
+    html += '<button id="resetTests" class="action-button secondary-action" type="button">Reset results</button></div><div class="module-card"><strong>Prototype status</strong><p>Browser is a link/search launcher. PDF, Files, Media and Cloud remain prototypes.</p></div>';
+    byId('moduleContent').innerHTML = html;
+    var buttons = document.querySelectorAll('[data-test]');
+    for (i = 0; i < buttons.length; i++) { buttons[i].onclick = function () { var key = this.getAttribute('data-test'); saved[key] = this.getAttribute('data-result'); try { localStorage.setItem('ly218.deviceTests', JSON.stringify(saved)); } catch (ignore) {} renderTestLab(); }; }
+    byId('resetTests').onclick = function () { try { localStorage.removeItem('ly218.deviceTests'); } catch (ignore) {} renderTestLab(); };
+  }
   function bindEvents() {
     var buttons = document.querySelectorAll("[data-app]"), i;
     for (i = 0; i < buttons.length; i++) { buttons[i].onclick = function () { openModule(this.getAttribute("data-app")); }; }
