@@ -2,6 +2,10 @@
 
 A lightweight, touch-first home interface for the Apple iPad 2 (A1396), targeting iOS 9.3.5 and its legacy Safari/WebKit browser.
 
+## Current version
+
+Version 0.3 adds browser-tab SVG branding and best-effort persistence for the selected language and dark-mode preference using localStorage. If browser storage is unavailable or blocked, LY218 continues to run with default preferences.
+
 ## Application files
 
 The application entry point is `index.html` in the repository root. Its styles and scripts are stored in:
@@ -20,7 +24,7 @@ Open the project through Safari on the target iPad or serve the repository root 
 - Input: touch-first, with large tap targets
 - Languages: Arabic (RTL) and English (LTR)
 
-Treat iOS 9.3.5 Safari/WebKit as the compatibility baseline. JavaScript should remain ES5-compatible, and CSS/browser features must be supported by the legacy browser. Physical-device testing is still required; desktop emulation alone does not establish compatibility.
+Treat iOS 9.3.5 Safari/WebKit as the compatibility baseline. JavaScript should remain ES5-compatible, and CSS/browser features must be supported by the legacy browser. Desktop testing has been reported as successful by the project owner. Physical-device testing is still required; desktop testing alone does not establish compatibility.
 
 ## Project scope
 
