@@ -38,7 +38,7 @@ The project keeps an iOS 9 deployment baseline and armv7 architecture for the iP
 
 ## Verification status
 
-Source and project files have been updated on the `native-ios-foundation` branch. No successful Xcode build, simulator run, signed installation or physical iPad test has been performed in this work session. The resource bundle configuration and Objective-C code still require verification with a compatible Xcode toolchain and physical iPad 2.
+Source and project files have been updated on the `native-ios-foundation` branch. The macOS 15.7.9 / Xcode 16.4 environment was inspected successfully. The LY218 armv7 build workflow has been added but has not yet been run; no successful Xcode build, simulator run, signed installation or physical iPad test is claimed. The resource bundle configuration and Objective-C code still require verification with a compatible Xcode toolchain and physical iPad 2.
 
 LY218 is a normal iOS application. It does not replace SpringBoard or iOS and does not bypass the iOS sandbox or platform restrictions.
 
