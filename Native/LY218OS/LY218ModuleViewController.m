@@ -55,12 +55,13 @@
     appearanceTitle.font = [UIFont boldSystemFontOfSize:19.0];
     UILabel *appearanceDetail = [self settingsLabel:@"Use a darker interface" frame:CGRectMake(22, 48, 300, 24) parent:appearanceCard];
     appearanceDetail.font = [UIFont systemFontOfSize:14.0];
-    self.darkModeSwitch = [[UISwitch alloc] initWithFrame:CGRectZero];
+    self.darkModeSwitch = [[UISwitch alloc] initWithFrame:CGRectMake(appearanceCard.bounds.size.width - 82.0, 28.0, 60.0, 34.0)];
     self.darkModeSwitch.on = [[NSUserDefaults standardUserDefaults] boolForKey:@"ly218.darkMode"];
     [self.darkModeSwitch addTarget:self action:@selector(darkModeChanged:) forControlEvents:UIControlEventValueChanged];
     [appearanceCard addSubview:self.darkModeSwitch];
 
     UIView *languageCard = [self settingsCardAtY:270.0 width:width];
+    languageCard.frame = CGRectMake(34.0, 270.0, width - 68.0, 126.0);
     UILabel *languageTitle = [self settingsLabel:@"Language" frame:CGRectMake(22, 14, 260, 30) parent:languageCard];
     languageTitle.font = [UIFont boldSystemFontOfSize:19.0];
     UILabel *languageDetail = [self settingsLabel:@"Preferred interface language" frame:CGRectMake(22, 44, 300, 24) parent:languageCard];
@@ -73,6 +74,7 @@
     [languageCard addSubview:self.languageControl];
 
     UIView *aboutCard = [self settingsCardAtY:420.0 width:width];
+    aboutCard.frame = CGRectMake(34.0, 420.0, width - 68.0, 138.0);
     UILabel *aboutTitle = [self settingsLabel:@"About LY218 OS" frame:CGRectMake(22, 14, 300, 30) parent:aboutCard];
     aboutTitle.font = [UIFont boldSystemFontOfSize:19.0];
     UILabel *aboutText = [self settingsLabel:@"Version 0.1\nDesigned for iPad 2 · iOS 9.3.5\nNOVA Design System 1.0" frame:CGRectMake(22, 48, width - 140.0, 76.0) parent:aboutCard];
@@ -80,7 +82,7 @@
     aboutText.font = [UIFont systemFontOfSize:14.0];
     aboutText.textColor = [UIColor darkGrayColor];
 
-    self.settingsStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(38.0, 560.0, width - 76.0, 28.0)];
+    self.settingsStatusLabel = [[UILabel alloc] initWithFrame:CGRectMake(38.0, 570.0, width - 76.0, 28.0)];
     self.settingsStatusLabel.font = [UIFont systemFontOfSize:13.0];
     self.settingsStatusLabel.textColor = [UIColor colorWithRed:0.20 green:0.48 blue:0.35 alpha:1.0];
     self.settingsStatusLabel.text = @"Preferences are stored on this device.";
