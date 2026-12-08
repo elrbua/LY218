@@ -1,41 +1,44 @@
 # LY218 OS
 
-LY218 OS is being developed as a **native iOS application** for Apple iPad 2 A1396 running iOS 9.3.5. The existing GitHub Pages/web interface is retained for visual preview and design review only; it is not the native runtime.
+LY218 OS is an iOS application project for **iPad 2 A1396 / iOS 9.3.5**. The product name remains LY218 OS; NOVA is the visual design system.
 
-## Native development track
-- Source folder: Native/LY218OS/
-- Language and UI framework: Objective-C and UIKit.
-- Intended device: iPad 2 A1396 (GSM), iOS 9.3.5.
-- UI reference: 1024 × 768, landscape-first, with portrait support.
-- Product name: **LY218 OS**. NOVA remains the visual design-system name.
+## Approved architecture
 
-## Toolchain baseline
-Apple's archived Xcode 7.3.1 release notes specify the iOS 9.3 SDK and require OS X 10.11 or later. This is the historical toolchain baseline to investigate for this target. The actual build host, signing identity, provisioning profile, and device installation path still need confirmation. See [Xcode 7.3.1 Release Notes](https://developer.apple.com/library/archive/documentation/Xcode/Conceptual/RN-Xcode-Archive/Chapters/xc7_release_notes.html).
+- **UI:** HTML, CSS, JavaScript and SVG.
+- **Renderer:** one local `WKWebView` hosting the Home screen and all module interfaces.
+- **Native core:** Objective-C, UIKit and Foundation for lifecycle and system services.
+- **Bridge:** `WKScriptMessageHandler` named `ly218`; native code validates every request.
+- **Resources:** bundled locally under `Native/LY218OS/Web/`; the app UI is designed to work offline.
+- **Security:** JavaScript has no direct filesystem access. Files operations must go through a dedicated native service constrained to the app sandbox.
 
-Apple identifies A1396 as the iPad 2 Wi-Fi + Cellular GSM model and documents its 1024 × 768 display and A5 chip: [Identify your iPad model](https://support.apple.com/en-us/108043), [iPad 2 technical specifications](https://support.apple.com/en-ie/111990).
+## Repository layout
 
-## Current native foundation
-- UIApplication entry point and app delegate.
-- UIKit window and navigation-controller shell.
-- Responsive NOVA-inspired native Home screen with live clock/date and six launch tiles.
-- Settings screen with locally persisted dark-mode and language preferences (full localization is not yet implemented).
-- Native Files module: app-sandbox storage, folder creation/navigation, document import, Quick Look/document-interaction previews, current-folder search, multi-selection, rename, duplicate, move-to-parent, and confirmed deletion.
-- Native placeholder screens for PDF Reader, Media, and Cloud.
-- Browser tile opens an external website through the system URL handler; it is not an embedded browser engine.
+- `Native/LY218OS/` — native iOS application source.
+- `Native/LY218OS/Web/index.html` — local WebView entry point.
+- `Native/LY218OS/Web/css/ly218.css` — lightweight NOVA-inspired UI styles.
+- `Native/LY218OS/Web/js/ly218.js` — ES5 interface logic and native bridge client.
+- `Native/LY218OS/LY218HomeViewController.*` — single WKWebView root controller.
+- `LY218-0.2-renamed/`, root `index.html`, `css/` and `js/` — preserved historical web preview sources; not the native app runtime.
 
-These are foundational source files, not a completed product. Dedicated PDF Reader, media playback, cloud integration, full localization, moving to arbitrary folders, richer file metadata/sorting, icon assets, and further native equivalents of the NOVA visual design remain to be implemented and tested. The Files module source is committed but still requires a compatible Xcode build and iPad 2 verification.
+## Target compatibility
 
-## Web preview
-- index.html — web preview entry point.
-- css/ly218.css — NOVA visual preview.
-- js/ly218.js — legacy Safari preview behavior.
+The project keeps an iOS 9 deployment baseline and armv7 architecture for the iPad 2. The project file references Xcode 7.3.1-era settings; a compatible macOS/Xcode environment is still required to compile, sign and install the app. Development and repository maintenance can continue from Windows, but Windows alone cannot perform an Xcode build or iOS code signing.
 
-The web preview must not be represented as the native app or as proof of native functionality.
+## Current implementation status
 
-## Build and verification status
-No successful Xcode build, simulator run, signed installation, or physical iPad test has been recorded yet. Recent source changes have only been committed to GitHub; they have not been compiled. Before producing an installable build, create/verify an Xcode project with an iOS 9.0 deployment target and the required 32-bit armv7 architecture, then build using a compatible historical Xcode/macOS environment. Confirm signing and provisioning separately.
+- Native app lifecycle and window remain Objective-C/UIKit.
+- Root controller now hosts the local Web UI in WKWebView.
+- Local Web UI contains Home navigation, English/Arabic direction switching, a lightweight dashboard and visible module placeholders.
+- A minimal bridge handshake (`ping`) is implemented. All other actions currently return `unsupported_action`.
+- The previous UIKit Files controller remains in the source tree for reference and reuse, but it is not connected to the new WebView UI. A dedicated Objective-C Files service and safe bridge actions are the next implementation step.
+- PDF, Media, Cloud and Settings native integrations are not yet implemented.
 
-Do not claim that LY218 replaces SpringBoard, iOS, the lock screen, or device firmware. It is a native application running within iOS and its normal sandbox and permissions.
+## Verification status
+
+Source and project files have been updated on the `native-ios-foundation` branch. No successful Xcode build, simulator run, signed installation or physical iPad test has been performed in this work session. The resource bundle configuration and Objective-C code still require verification with a compatible Xcode toolchain and physical iPad 2.
+
+LY218 is a normal iOS application. It does not replace SpringBoard or iOS and does not bypass the iOS sandbox or platform restrictions.
 
 ## License
-No license has been selected. All rights remain with the respective rights holders unless a license is added explicitly.
+
+No license has been selected. All rights remain with their respective rights holders unless a license is added explicitly.
