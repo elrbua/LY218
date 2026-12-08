@@ -134,7 +134,9 @@
     [self.items sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
         BOOL ad = [a[@"directory"] boolValue], bd = [b[@"directory"] boolValue];
         if (ad != bd) return ad ? NSOrderedAscending : NSOrderedDescending;
-        return [[a[@"url"] lastPathComponent] localizedCaseInsensitiveCompare:[[b[@"url"] lastPathComponent]]];
+        NSString *aName = [a[@"url"] lastPathComponent];
+        NSString *bName = [b[@"url"] lastPathComponent];
+        return [aName localizedCaseInsensitiveCompare:bName];
     }];
     self.emptyLabel.hidden = self.items.count > 0;
     self.tableView.hidden = self.items.count == 0;
@@ -166,7 +168,6 @@
 
 - (UIImage *)iconForDirectory:(BOOL)directory {
     UIGraphicsBeginImageContextWithOptions(CGSizeMake(36, 36), NO, 0.0);
-    CGContextRef context = UIGraphicsGetCurrentContext();
     if (directory) {
         [[UIColor colorWithRed:0.93 green:0.69 blue:0.28 alpha:1.0] setFill];
         UIBezierPath *folder = [UIBezierPath bezierPath];
