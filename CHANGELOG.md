@@ -2,6 +2,20 @@
 
 All notable project changes are recorded here.
 
+## [WebView Foundation 0.2] - 2026-12-08
+
+### Changed
+- Adopted the approved WebView-first architecture: all user-facing screens are rendered in one local WKWebView.
+- Replaced the native UIKit Home screen implementation with a single WKWebView root controller.
+- Added local HTML, CSS and ES5 JavaScript resources under Native/LY218OS/Web/ and included the Web folder in the Xcode resource phase.
+- Added a minimal WKScriptMessageHandler bridge with a ping handshake; unsupported actions are rejected.
+- Updated contributor instructions and README to reflect the approved architecture and preserve historical web preview sources.
+
+### Status and limitations
+- The previous UIKit Files controller remains preserved but is not yet connected to the WebView interface.
+- Dedicated Objective-C Files service and validated file-operation bridge actions are the next implementation step.
+- No Xcode build, simulator test, signing, installation or physical iPad 2 test has been performed.
+
 ## [Native Foundation 0.1] - 2026-12-08
 
 ### Added
