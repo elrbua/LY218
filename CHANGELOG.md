@@ -2,18 +2,31 @@
 
 All notable project changes are recorded here.
 
+## [Native Foundation 0.1] - 2026-12-08
+
+### Added
+- Started the native iOS track in Native/LY218OS/ using Objective-C and UIKit.
+- Added the UIApplication entry point, app delegate, navigation shell, native Home screen, and module placeholder controller.
+- Added native launch tiles for Browser, PDF Reader, Files, Media, LY218 Cloud, and Settings.
+- Retained the web interface as a visual preview only.
+
+### Compatibility and status
+- Target remains iPad 2 A1396 on iOS 9.3.5.
+- Xcode 7.3.1 with the iOS 9.3 SDK is identified as the historical toolchain baseline.
+- No Xcode build, signing, installation, simulator test, or physical-device test has yet been verified.
+- Native modules other than the initial shell remain placeholders.
+
 ## [LY218 OS 0.1] - 2026-12-07
 
 ### Added
-- Applied the NOVA Design System 1.0 visual refresh to the LY218 OS home screen.
+- Applied the NOVA Design System 1.0 visual refresh to the LY218 OS web preview.
 - Added a layered LY218 brand mark, refined translucent glass panels, subtle fixed highlights, and the White / Ice Blue / Silver palette.
-- Reworked the home dashboard with a live local clock/date, clearly unconnected weather placeholder, Quick Apps, App Library entry point, and favourites dock.
+- Reworked the web preview dashboard with a live local clock/date, clearly unconnected weather placeholder, Quick Apps, App Library entry point, and favourites dock.
 - Improved Arabic RTL layout and retained English LTR support.
-- Kept the product name LY218 OS; NOVA is the design-system name only.
 
 ### Compatibility
 - Used conservative CSS without backdrop-filter, CSS Grid, custom properties, or continuous animation.
-- Kept existing ES5 application behavior, module navigation, preferences, Demo Mode, and Device Test Lab.
+- Kept existing ES5 preview behavior, module navigation, preferences, Demo Mode, and Device Test Lab.
 - Physical iPad 2 A1396 testing remains outstanding.
 
 ## [0.4] - 2026-12-07
@@ -40,6 +53,4 @@ All notable project changes are recorded here.
 - Physical iPad 2 testing remains outstanding.
 
 ## [Unreleased]
-
-### Notes
-- Browser, PDF, Files, Media, and Cloud capabilities must be verified before being described as complete.
+- Native PDF, Files, Media, Cloud, and Settings functionality must be implemented and verified before being described as complete.
