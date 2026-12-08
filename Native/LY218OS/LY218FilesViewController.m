@@ -3,10 +3,13 @@
 @interface LY218FilesViewController ()
 @property (nonatomic, strong) UITableView *tableView;
 @property (nonatomic, strong) NSMutableArray *items;
+@property (nonatomic, strong) NSArray *filteredItems;
 @property (nonatomic, strong) NSURL *currentDirectoryURL;
 @property (nonatomic, strong) UIDocumentInteractionController *documentInteractionController;
 @property (nonatomic, strong) NSURL *previewURL;
 @property (nonatomic, strong) UILabel *emptyLabel;
+@property (nonatomic, strong) UISearchBar *searchBar;
+@property (nonatomic, strong) UIButton *manageButton;
 @end
 
 @implementation LY218FilesViewController
@@ -64,12 +67,19 @@
     back.tag = 504;
     [header addSubview:back];
 
+    self.searchBar = [[UISearchBar alloc] initWithFrame:CGRectMake(0, 0, 320, 44)];
+    self.searchBar.delegate = self;
+    self.searchBar.placeholder = @"Search this folder";
+    self.searchBar.autocapitalizationType = UITextAutocapitalizationTypeNone;
+
     self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStylePlain];
     self.tableView.backgroundColor = [UIColor clearColor];
     self.tableView.separatorColor = [UIColor colorWithRed:0.86 green:0.89 blue:0.92 alpha:1.0];
     self.tableView.dataSource = self;
     self.tableView.delegate = self;
     self.tableView.rowHeight = 66.0;
+    self.tableView.tableHeaderView = self.searchBar;
+    self.tableView.allowsMultipleSelectionDuringEditing = YES;
     [self.tableView registerClass:[UITableViewCell class] forCellReuseIdentifier:@"LY218FileCell"];
     [self.view addSubview:self.tableView];
 
@@ -86,6 +96,10 @@
     importButton.tag = 507;
     [toolbar addSubview:importButton];
 
+    self.manageButton = [self toolbarButton:@"Manage" action:@selector(toggleEditing)];
+    self.manageButton.tag = 508;
+    [toolbar addSubview:self.manageButton];
+
     self.emptyLabel = [[UILabel alloc] initWithFrame:CGRectZero];
     self.emptyLabel.text = @"No files yet\nImport a document or create a folder to get started.";
     self.emptyLabel.numberOfLines = 0;
@@ -98,7 +112,7 @@
 - (UIButton *)toolbarButton:(NSString *)title action:(SEL)action {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
     [button setTitle:title forState:UIControlStateNormal];
-    button.titleLabel.font = [UIFont boldSystemFontOfSize:16.0];
+    button.titleLabel.font = [UIFont boldSystemFontOfSize:15.0];
     [button setTitleColor:[UIColor colorWithRed:0.16 green:0.43 blue:0.62 alpha:1.0] forState:UIControlStateNormal];
     [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
     return button;
@@ -115,51 +129,76 @@
     ((UILabel *)[header viewWithTag:503]).frame = CGRectMake(28, 38, width - 180, 24);
     ((UIButton *)[header viewWithTag:504]).frame = CGRectMake(width - 112, 31, 96, 34);
     toolbar.frame = CGRectMake(0, height - 62.0, width, 62.0);
-    ((UIButton *)[toolbar viewWithTag:506]).frame = CGRectMake(18, 8, width * 0.46, 46);
-    ((UIButton *)[toolbar viewWithTag:507]).frame = CGRectMake(width * 0.52, 8, width * 0.44, 46);
+    CGFloat third = width / 3.0;
+    ((UIButton *)[toolbar viewWithTag:506]).frame = CGRectMake(4, 8, third - 8, 46);
+    ((UIButton *)[toolbar viewWithTag:507]).frame = CGRectMake(third, 8, third, 46);
+    ((UIButton *)[toolbar viewWithTag:508]).frame = CGRectMake(third * 2.0, 8, third - 4, 46);
     self.tableView.frame = CGRectMake(0, 82.0, width, height - 144.0);
     self.emptyLabel.frame = CGRectMake(30, 130, width - 60, 120);
+    self.searchBar.frame = CGRectMake(0, 0, width, 44);
+}
+
+- (BOOL)isURLInsideFilesRoot:(NSURL *)url {
+    NSString *root = [self.filesRootURL.path stringByStandardizingPath];
+    NSString *candidate = [url.path stringByStandardizingPath];
+    return [candidate isEqualToString:root] || [candidate hasPrefix:[root stringByAppendingString:@"/"]];
 }
 
 - (void)reloadFiles {
     NSError *error = nil;
-    NSArray *contents = [[NSFileManager defaultManager] contentsOfDirectoryAtURL:self.currentDirectoryURL includingPropertiesForKeys:@[NSURLIsDirectoryKey, NSURLLocalizedNameKey, NSURLFileSizeKey] options:NSDirectoryEnumerationSkipsHiddenFiles error:&error];
+    NSArray *contents = [[NSFileManager defaultManager] contentsOfDirectoryAtURL:self.currentDirectoryURL includingPropertiesForKeys:@[NSURLIsDirectoryKey, NSURLFileSizeKey, NSURLContentModificationDateKey] options:NSDirectoryEnumerationSkipsHiddenFiles error:&error];
     self.items = [NSMutableArray array];
-    for (NSURL *url in contents) {
-        NSNumber *isDirectory = nil;
-        [url getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil];
-        NSDictionary *item = @{@"url":url, @"directory":@(isDirectory.boolValue)};
-        [self.items addObject:item];
+    if (!error) {
+        for (NSURL *url in contents) {
+            NSNumber *isDirectory = nil;
+            [url getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil];
+            [self.items addObject:@{@"url":url, @"directory":@(isDirectory.boolValue)}];
+        }
+    } else {
+        [self showMessage:@"Unable to read folder" message:error.localizedDescription];
     }
-    [self.items sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
-        BOOL ad = [a[@"directory"] boolValue], bd = [b[@"directory"] boolValue];
-        if (ad != bd) return ad ? NSOrderedAscending : NSOrderedDescending;
-        NSString *aName = [a[@"url"] lastPathComponent];
-        NSString *bName = [b[@"url"] lastPathComponent];
-        return [aName localizedCaseInsensitiveCompare:bName];
-    }];
-    self.emptyLabel.hidden = self.items.count > 0;
-    self.tableView.hidden = self.items.count == 0;
-    [self.tableView reloadData];
+    [self applySearchFilter];
     NSString *relative = [self.currentDirectoryURL.path stringByReplacingOccurrencesOfString:[self.filesRootURL.path stringByAppendingString:@"/"] withString:@""];
     UILabel *pathLabel = (UILabel *)[[self.view viewWithTag:501] viewWithTag:503];
     pathLabel.text = relative.length ? [NSString stringWithFormat:@"LY218 Files  ›  %@", relative] : @"On My iPad  ·  LY218 Files";
 }
 
+- (void)applySearchFilter {
+    NSString *query = [self.searchBar.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (query.length == 0) self.filteredItems = [self.items copy];
+    else {
+        NSPredicate *predicate = [NSPredicate predicateWithBlock:^BOOL(NSDictionary *item, NSDictionary *bindings) {
+            NSString *name = [[item[@"url"] lastPathComponent] lowercaseString];
+            return [name rangeOfString:query.lowercaseString].location != NSNotFound;
+        }];
+        self.filteredItems = [self.items filteredArrayUsingPredicate:predicate];
+    }
+    self.emptyLabel.hidden = self.filteredItems.count > 0;
+    self.tableView.hidden = self.filteredItems.count == 0;
+    self.emptyLabel.text = query.length ? @"No matching files found." : @"No files yet\nImport a document or create a folder to get started.";
+    [self.tableView reloadData];
+}
+
+- (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
+    [self applySearchFilter];
+}
+
+- (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar {
+    [searchBar resignFirstResponder];
+}
+
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    return self.items.count;
+    return self.filteredItems.count;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"LY218FileCell" forIndexPath:indexPath];
-    NSDictionary *item = self.items[indexPath.row];
+    NSDictionary *item = self.filteredItems[indexPath.row];
     NSURL *url = item[@"url"];
     BOOL directory = [item[@"directory"] boolValue];
     cell.textLabel.text = url.lastPathComponent;
     cell.textLabel.font = [UIFont systemFontOfSize:17.0];
     cell.textLabel.textColor = [UIColor colorWithRed:0.10 green:0.20 blue:0.30 alpha:1.0];
-    cell.detailTextLabel.text = nil;
-    cell.imageView.image = nil;
     cell.accessoryType = directory ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     cell.imageView.image = [self iconForDirectory:directory];
@@ -171,18 +210,13 @@
     if (directory) {
         [[UIColor colorWithRed:0.93 green:0.69 blue:0.28 alpha:1.0] setFill];
         UIBezierPath *folder = [UIBezierPath bezierPath];
-        [folder moveToPoint:CGPointMake(3, 10)];
-        [folder addLineToPoint:CGPointMake(15, 10)];
-        [folder addLineToPoint:CGPointMake(19, 14)];
-        [folder addLineToPoint:CGPointMake(33, 14)];
-        [folder addLineToPoint:CGPointMake(31, 29)];
-        [folder addLineToPoint:CGPointMake(4, 29)];
-        [folder closePath];
-        [folder fill];
+        [folder moveToPoint:CGPointMake(3, 10)]; [folder addLineToPoint:CGPointMake(15, 10)];
+        [folder addLineToPoint:CGPointMake(19, 14)]; [folder addLineToPoint:CGPointMake(33, 14)];
+        [folder addLineToPoint:CGPointMake(31, 29)]; [folder addLineToPoint:CGPointMake(4, 29)];
+        [folder closePath]; [folder fill];
     } else {
         [[UIColor colorWithRed:0.34 green:0.58 blue:0.72 alpha:1.0] setFill];
-        UIBezierPath *page = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(8, 3, 21, 30) cornerRadius:3];
-        [page fill];
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(8, 3, 21, 30) cornerRadius:3] fill];
         [[UIColor whiteColor] setStroke];
         UIBezierPath *lines = [UIBezierPath bezierPath];
         [lines moveToPoint:CGPointMake(12, 13)]; [lines addLineToPoint:CGPointMake(25, 13)];
@@ -196,35 +230,152 @@
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    NSDictionary *item = self.filteredItems[indexPath.row];
+    if (tableView.editing) return;
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    NSDictionary *item = self.items[indexPath.row];
     NSURL *url = item[@"url"];
     if ([item[@"directory"] boolValue]) {
         self.currentDirectoryURL = url;
+        [self.searchBar resignFirstResponder];
+        self.searchBar.text = @"";
         [self reloadFiles];
     } else {
         [self openFileAtURL:url];
     }
 }
 
+- (void)toggleEditing {
+    BOOL editing = !self.tableView.editing;
+    [self.tableView setEditing:editing animated:YES];
+    [self.manageButton setTitle:editing ? @"Actions" : @"Manage" forState:UIControlStateNormal];
+    if (editing) [self.searchBar resignFirstResponder];
+    else [self.tableView reloadData];
+    if (editing) {
+        [self showSelectionActionsIfRequested:NO];
+    } else {
+        [self.manageButton setTitle:@"Manage" forState:UIControlStateNormal];
+    }
+}
+
+- (NSArray *)selectedURLs {
+    NSArray *paths = [self.tableView indexPathsForSelectedRows];
+    NSMutableArray *urls = [NSMutableArray array];
+    for (NSIndexPath *indexPath in paths) {
+        if (indexPath.row < self.filteredItems.count) [urls addObject:self.filteredItems[indexPath.row][@"url"]];
+    }
+    return urls;
+}
+
+- (void)showSelectionActionsIfRequested:(BOOL)unused {
+    if (!self.tableView.editing) return;
+    NSArray *selected = [self selectedURLs];
+    if (selected.count == 0) {
+        [self showMessage:@"Select files" message:@"Select one or more rows, then tap Actions."];
+        return;
+    }
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%lu selected", (unsigned long)selected.count] message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    if (selected.count == 1) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"Rename" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self renameURL:selected.firstObject]; }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Duplicate" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self duplicateURLs:selected]; }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Move to parent folder" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self moveURLsToParent:selected]; }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Delete" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { [self confirmDeleteURLs:selected]; }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
+        sheet.popoverPresentationController.sourceView = self.manageButton;
+        sheet.popoverPresentationController.sourceRect = self.manageButton.bounds;
+    }
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)renameURL:(NSURL *)url {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Rename" message:@"Enter a new name." preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.text = url.lastPathComponent; }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Save" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *name = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if (![self isValidName:name]) { [self showMessage:@"Invalid name" message:@"Enter a valid file or folder name."]; return; }
+        NSURL *destination = [self.currentDirectoryURL URLByAppendingPathComponent:name];
+        NSError *error = nil;
+        if ([[NSFileManager defaultManager] fileExistsAtPath:destination.path] || ![[NSFileManager defaultManager] moveItemAtURL:url toURL:destination error:&error]) {
+            [self showMessage:@"Rename failed" message:error.localizedDescription ?: @"An item with that name already exists."];
+        }
+        [self finishManaging];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (BOOL)isValidName:(NSString *)name {
+    return name.length > 0 && [name rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"/:"]].location == NSNotFound && ![name isEqualToString:@"."] && ![name isEqualToString:@".."];
+}
+
+- (void)duplicateURLs:(NSArray *)urls {
+    NSFileManager *manager = [NSFileManager defaultManager];
+    for (NSURL *url in urls) {
+        NSString *name = url.lastPathComponent;
+        NSString *base = [name stringByDeletingPathExtension];
+        NSString *ext = name.pathExtension;
+        NSInteger number = 2;
+        NSURL *destination = nil;
+        do {
+            NSString *copyName = ext.length ? [NSString stringWithFormat:@"%@ copy %ld.%@", base, (long)number, ext] : [NSString stringWithFormat:@"%@ copy %ld", name, (long)number];
+            destination = [self.currentDirectoryURL URLByAppendingPathComponent:copyName];
+            number++;
+        } while ([manager fileExistsAtPath:destination.path]);
+        NSError *error = nil;
+        if (![manager copyItemAtURL:url toURL:destination error:&error]) [self showMessage:@"Duplicate failed" message:error.localizedDescription];
+    }
+    [self finishManaging];
+}
+
+- (void)moveURLsToParent:(NSArray *)urls {
+    NSURL *parent = [self.currentDirectoryURL URLByDeletingLastPathComponent];
+    if (![self isURLInsideFilesRoot:parent] || [parent.path isEqualToString:self.currentDirectoryURL.path]) {
+        [self showMessage:@"Cannot move" message:@"These items are already in the root folder."];
+        return;
+    }
+    NSFileManager *manager = [NSFileManager defaultManager];
+    for (NSURL *url in urls) {
+        NSURL *destination = [parent URLByAppendingPathComponent:url.lastPathComponent];
+        NSError *error = nil;
+        if ([manager fileExistsAtPath:destination.path] || ![manager moveItemAtURL:url toURL:destination error:&error]) {
+            [self showMessage:@"Move failed" message:error.localizedDescription ?: @"An item with the same name exists in the parent folder."];
+        }
+    }
+    [self finishManaging];
+}
+
+- (void)confirmDeleteURLs:(NSArray *)urls {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Delete selected items?" message:@"This permanently removes the selected items from LY218 Files." preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Delete" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        NSFileManager *manager = [NSFileManager defaultManager];
+        for (NSURL *url in urls) {
+            if (![self isURLInsideFilesRoot:url]) continue;
+            NSError *error = nil;
+            if (![manager removeItemAtURL:url error:&error]) [self showMessage:@"Delete failed" message:error.localizedDescription];
+        }
+        [self finishManaging];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)finishManaging {
+    [self.tableView setEditing:NO animated:YES];
+    [self.manageButton setTitle:@"Manage" forState:UIControlStateNormal];
+    [self reloadFiles];
+}
+
 - (void)createFolder {
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"New Folder" message:@"Enter a folder name." preferredStyle:UIAlertControllerStyleAlert];
-    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
-        field.placeholder = @"Folder name";
-        field.autocapitalizationType = UITextAutocapitalizationTypeWords;
-    }];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) { field.placeholder = @"Folder name"; field.autocapitalizationType = UITextAutocapitalizationTypeWords; }];
     [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"Create" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         NSString *name = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-        if (name.length == 0 || [name containsString:@"/"] || [name isEqualToString:@"."] || [name isEqualToString:@".."]) {
-            [self showMessage:@"Invalid folder name" message:@"Choose a non-empty name without slash characters."];
-            return;
-        }
+        if (![self isValidName:name]) { [self showMessage:@"Invalid folder name" message:@"Choose a valid folder name."]; return; }
         NSURL *folderURL = [self.currentDirectoryURL URLByAppendingPathComponent:name isDirectory:YES];
         NSError *error = nil;
-        if (![[NSFileManager defaultManager] createDirectoryAtURL:folderURL withIntermediateDirectories:NO attributes:nil error:&error]) {
-            [self showMessage:@"Could not create folder" message:error.localizedDescription ?: @"A folder with that name may already exist."];
-        }
+        if (![[NSFileManager defaultManager] createDirectoryAtURL:folderURL withIntermediateDirectories:NO attributes:nil error:&error]) [self showMessage:@"Could not create folder" message:error.localizedDescription ?: @"A folder with that name may already exist."];
         [self reloadFiles];
     }]];
     [self presentViewController:alert animated:YES completion:nil];
@@ -237,30 +388,26 @@
 }
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentAtURL:(NSURL *)url {
+    BOOL scoped = [url respondsToSelector:@selector(startAccessingSecurityScopedResource)] ? [url startAccessingSecurityScopedResource] : NO;
     NSString *name = url.lastPathComponent ?: @"Imported File";
     NSURL *destination = [self.currentDirectoryURL URLByAppendingPathComponent:name];
     NSFileManager *manager = [NSFileManager defaultManager];
     if ([manager fileExistsAtPath:destination.path]) {
-        NSString *base = [name stringByDeletingPathExtension];
-        NSString *extension = name.pathExtension;
-        NSString *candidate = nil;
+        NSString *base = [name stringByDeletingPathExtension], *extension = name.pathExtension;
         NSInteger suffix = 2;
         do {
             NSString *newName = extension.length ? [NSString stringWithFormat:@"%@ (%ld).%@", base, (long)suffix, extension] : [NSString stringWithFormat:@"%@ (%ld)", base, (long)suffix];
-            candidate = newName;
-            destination = [self.currentDirectoryURL URLByAppendingPathComponent:candidate];
+            destination = [self.currentDirectoryURL URLByAppendingPathComponent:newName];
             suffix++;
         } while ([manager fileExistsAtPath:destination.path]);
     }
     NSError *error = nil;
-    if (![manager copyItemAtURL:url toURL:destination error:&error]) {
-        [self showMessage:@"Import failed" message:error.localizedDescription ?: @"The selected file could not be copied."];
-    }
+    if (![manager copyItemAtURL:url toURL:destination error:&error]) [self showMessage:@"Import failed" message:error.localizedDescription ?: @"The selected file could not be copied."];
+    if (scoped) [url stopAccessingSecurityScopedResource];
     [self reloadFiles];
 }
 
 - (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
-    // The user cancelled the import; no state changes are needed.
 }
 
 - (void)openFileAtURL:(NSURL *)url {
@@ -275,31 +422,19 @@
     } else {
         self.documentInteractionController = [UIDocumentInteractionController interactionControllerWithURL:url];
         self.documentInteractionController.delegate = self;
-        if (![self.documentInteractionController presentPreviewAnimated:YES]) {
-            [self.documentInteractionController presentOptionsMenuFromRect:CGRectMake(self.view.bounds.size.width / 2.0 - 2, self.view.bounds.size.height / 2.0 - 2, 4, 4) inView:self.view animated:YES];
-        }
+        if (![self.documentInteractionController presentPreviewAnimated:YES]) [self.documentInteractionController presentOptionsMenuFromRect:CGRectMake(self.view.bounds.size.width / 2.0 - 2, self.view.bounds.size.height / 2.0 - 2, 4, 4) inView:self.view animated:YES];
     }
 }
 
-- (NSInteger)numberOfPreviewItemsInPreviewController:(QLPreviewController *)controller {
-    return self.previewURL ? 1 : 0;
-}
-
-- (id<QLPreviewItem>)previewController:(QLPreviewController *)controller previewItemAtIndex:(NSInteger)index {
-    return self.previewURL;
-}
-
-- (UIViewController *)documentInteractionControllerViewControllerForPreview:(UIDocumentInteractionController *)controller {
-    return self;
-}
+- (NSInteger)numberOfPreviewItemsInPreviewController:(QLPreviewController *)controller { return self.previewURL ? 1 : 0; }
+- (id<QLPreviewItem>)previewController:(QLPreviewController *)controller previewItemAtIndex:(NSInteger)index { return self.previewURL; }
+- (UIViewController *)documentInteractionControllerViewControllerForPreview:(UIDocumentInteractionController *)controller { return self; }
 
 - (void)goBackFolder {
-    if ([self.currentDirectoryURL.path isEqualToString:self.filesRootURL.path]) {
-        [self.navigationController popViewControllerAnimated:YES];
-        return;
-    }
+    if ([self.currentDirectoryURL.path isEqualToString:self.filesRootURL.path]) { [self.navigationController popViewControllerAnimated:YES]; return; }
     NSURL *parent = [self.currentDirectoryURL URLByDeletingLastPathComponent];
-    if ([parent.path hasPrefix:self.filesRootURL.path]) self.currentDirectoryURL = parent;
+    if ([self isURLInsideFilesRoot:parent]) self.currentDirectoryURL = parent;
+    self.searchBar.text = @"";
     [self reloadFiles];
 }
 
