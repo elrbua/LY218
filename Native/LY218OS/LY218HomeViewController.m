@@ -1,5 +1,6 @@
 #import "LY218HomeViewController.h"
 #import "LY218ModuleViewController.h"
+#import "LY218FilesViewController.h"
 
 @interface LY218HomeViewController ()
 @property (nonatomic, strong) UILabel *clockLabel;
@@ -176,6 +177,11 @@
     NSString *key = keys[sender.tag];
     if ([key isEqualToString:@"browser"]) {
         [self showBrowserPrompt];
+        return;
+    }
+    if ([key isEqualToString:@"files"]) {
+        LY218FilesViewController *files = [[LY218FilesViewController alloc] init];
+        [self.navigationController pushViewController:files animated:YES];
         return;
     }
     LY218ModuleViewController *module = [[LY218ModuleViewController alloc] initWithModule:key];
