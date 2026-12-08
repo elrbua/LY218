@@ -29,7 +29,10 @@ The project keeps an iOS 9 deployment baseline and armv7 architecture for the iP
 - Native app lifecycle and window remain Objective-C/UIKit.
 - Root controller now hosts the local Web UI in WKWebView.
 - Local Web UI contains Home navigation, English/Arabic direction switching, a lightweight dashboard and visible module placeholders.
-- A minimal bridge handshake (`ping`) is implemented. All other actions currently return `unsupported_action`.
+- A minimal bridge handshake (`ping`) is implemented.
+- Added a sandboxed Objective-C Files service for listing folders, creating folders, renaming, duplicating and deleting items within the app's `Documents/LY218 Files` directory.
+- Connected the WebView Files screen to those native actions through a narrow allow-listed bridge; JavaScript passes relative paths only.
+- Registered the Files service source in the Xcode target and styled the Files list UI.
 - The previous UIKit Files controller remains in the source tree for reference and reuse, but it is not connected to the new WebView UI. A dedicated Objective-C Files service and safe bridge actions are the next implementation step.
 - PDF, Media, Cloud and Settings native integrations are not yet implemented.
 
