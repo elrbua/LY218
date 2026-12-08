@@ -22,8 +22,11 @@
     self.view.backgroundColor = [UIColor colorWithRed:0.94 green:0.96 blue:0.98 alpha:1.0];
     self.sortMode = @"name";
     self.sortAscending = YES;
+    self.sortMode = @"name";
+    self.sortAscending = YES;
     [self prepareStorage];
     [self buildInterface];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Sort" style:UIBarButtonItemStylePlain target:self action:@selector(showSortOptions)];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Sort" style:UIBarButtonItemStylePlain target:self action:@selector(showSortOptions)];
     [self reloadFiles];
 }
@@ -262,6 +265,42 @@
     }
 }
 
+- (void)showSortOptions {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"Sort Files" message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    NSArray *modes = @[@"name", @"date", @"size"];
+    NSArray *titles = @[@"Name", @"Date Modified", @"File Size"];
+    for (NSUInteger i = 0; i < modes.count; i++) {
+        NSString *mode = modes[i];
+        [sheet addAction:[UIAlertAction actionWithTitle:titles[i] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            if ([self.sortMode isEqualToString:mode]) self.sortAscending = !self.sortAscending;
+            else { self.sortMode = mode; self.sortAscending = YES; }
+            [self.items sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+                BOOL ad = [a[@"directory"] boolValue], bd = [b[@"directory"] boolValue];
+                if (ad != bd) return ad ? NSOrderedAscending : NSOrderedDescending;
+                NSComparisonResult result;
+                if ([mode isEqualToString:@"date"]) result = [a[@"modified"] compare:b[@"modified"]];
+                else if ([mode isEqualToString:@"size"]) result = [a[@"size"] compare:b[@"size"]];
+                else result = [[a[@"url"] lastPathComponent] localizedCaseInsensitiveCompare:[b[@"url"] lastPathComponent]];
+                return self.sortAscending ? result : -result;
+            }];
+            [self applySearchFilter];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) sheet.popoverPresentationController.barButtonItem = self.navigationItem.rightBarButtonItem;
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (NSString *)detailTextForItem:(NSDictionary *)item {
+    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+    formatter.dateStyle = NSDateFormatterShortStyle;
+    formatter.timeStyle = NSDateFormatterShortStyle;
+    NSString *date = [formatter stringFromDate:item[@"modified"]];
+    if ([item[@"directory"] boolValue]) return [NSString stringWithFormat:@"Folder - %@", date];
+    unsigned long long bytes = [item[@"size"] unsignedLongLongValue];
+    NSString *size = bytes < 1024 ? [NSString stringWithFormat:@"%llu B", bytes] : [NSString stringWithFormat:@"%.1f KB", bytes / 1024.0];
+    return [NSString stringWithFormat:@"%@ - %@", size, date];
+}
 - (void)toggleEditing {
     if (self.tableView.editing) {
         [self showSelectionActionsIfRequested:YES];
