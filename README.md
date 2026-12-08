@@ -17,11 +17,12 @@ Apple identifies A1396 as the iPad 2 Wi-Fi + Cellular GSM model and documents it
 ## Current native foundation
 - UIApplication entry point and app delegate.
 - UIKit window and navigation-controller shell.
-- Native Home screen with clock and six app launch tiles.
-- Native module placeholder screens for PDF, Files, Media, Cloud, and Settings.
+- Responsive NOVA-inspired native Home screen with live clock/date and six launch tiles.
+- Settings screen with locally persisted dark-mode and language preferences (full localization is not yet implemented).
+- Native placeholder screens for PDF, Files, Media, and Cloud.
 - Browser tile opens an external website through the system URL handler; it is not an embedded browser engine.
 
-These are foundational source files, not a completed product. PDF handling, file access, media playback, cloud integration, settings persistence, localization, icon assets, and native equivalents of the full NOVA visual design remain to be implemented and tested.
+These are foundational source files, not a completed product. PDF handling, file access, media playback, cloud integration, full localization, icon assets, and further native equivalents of the NOVA visual design remain to be implemented and tested.
 
 ## Web preview
 - index.html — web preview entry point.
@@ -31,7 +32,7 @@ These are foundational source files, not a completed product. PDF handling, file
 The web preview must not be represented as the native app or as proof of native functionality.
 
 ## Build and verification status
-No successful Xcode build, simulator run, signed installation, or physical iPad test has been recorded yet. Before producing an installable build, create/verify an Xcode project with an iOS 9.0 deployment target and the required 32-bit armv7 architecture, then build using a compatible historical Xcode/macOS environment. Confirm signing and provisioning separately.
+No successful Xcode build, simulator run, signed installation, or physical iPad test has been recorded yet. Recent source changes have only been committed to GitHub; they have not been compiled. Before producing an installable build, create/verify an Xcode project with an iOS 9.0 deployment target and the required 32-bit armv7 architecture, then build using a compatible historical Xcode/macOS environment. Confirm signing and provisioning separately.
 
 Do not claim that LY218 replaces SpringBoard, iOS, the lock screen, or device firmware. It is a native application running within iOS and its normal sandbox and permissions.
 
