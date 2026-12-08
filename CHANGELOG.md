@@ -5,6 +5,7 @@ All notable project changes are recorded here.
 ## [Native Foundation 0.1] - 2026-12-08
 
 ### Added
+- Expanded the native Files module with current-folder search, multi-selection, rename, duplicate, move-to-parent, and confirmation-protected deletion.
 - Implemented the first native Files module using Objective-C/UIKit.
 - Added app-private LY218 Files storage, folder creation and navigation, document import through the iOS document picker, and file preview through Quick Look/document interaction.
 - Connected the Home screen Files tile to the native Files controller and linked QuickLook.framework.
