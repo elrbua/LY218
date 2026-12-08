@@ -2,6 +2,16 @@
 
 All notable project changes are recorded here.
 
+## [Native Build Diagnostics] - 2026-12-08
+
+### Added
+- Added `.github/workflows/native-ios-build.yml` to inspect Xcode, attempt an unsigned iOS device build restricted to armv7 on an Intel macOS runner, and upload build diagnostics.
+- Corrected Xcode project membership for the Objective-C Files service, WebKit framework, and bundled Web UI resources.
+
+### Verification status
+- Workflow and project configuration changes are committed to `native-ios-foundation`.
+- The native build workflow has not yet run; armv7 support in the installed Xcode 16.4 toolchain remains to be confirmed by its build log.
+
 ## [WebView Foundation 0.2] - 2026-12-08
 
 ### Changed
