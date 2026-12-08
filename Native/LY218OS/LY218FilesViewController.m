@@ -10,6 +10,8 @@
 @property (nonatomic, strong) UILabel *emptyLabel;
 @property (nonatomic, strong) UISearchBar *searchBar;
 @property (nonatomic, strong) UIButton *manageButton;
+@property (nonatomic, copy) NSString *sortMode;
+@property (nonatomic, assign) BOOL sortAscending;
 @end
 
 @implementation LY218FilesViewController
@@ -18,8 +20,11 @@
     [super viewDidLoad];
     self.title = @"Files";
     self.view.backgroundColor = [UIColor colorWithRed:0.94 green:0.96 blue:0.98 alpha:1.0];
+    self.sortMode = @"name";
+    self.sortAscending = YES;
     [self prepareStorage];
     [self buildInterface];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Sort" style:UIBarButtonItemStylePlain target:self action:@selector(showSortOptions)];
     [self reloadFiles];
 }
 
@@ -152,11 +157,16 @@
         for (NSURL *url in contents) {
             NSNumber *isDirectory = nil;
             [url getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil];
-            [self.items addObject:@{@"url":url, @"directory":@(isDirectory.boolValue)}];
+            NSNumber *fileSize = nil;
+            NSDate *modified = nil;
+            [url getResourceValue:&fileSize forKey:NSURLFileSizeKey error:nil];
+            [url getResourceValue:&modified forKey:NSURLContentModificationDateKey error:nil];
+            [self.items addObject:@{@"url":url, @"directory":@(isDirectory.boolValue), @"size":fileSize ?: @0, @"modified":modified ?: [NSDate dateWithTimeIntervalSince1970:0]}];
         }
     } else {
         [self showMessage:@"Unable to read folder" message:error.localizedDescription];
     }
+    [self sortItems];
     [self applySearchFilter];
     NSString *relative = [self.currentDirectoryURL.path stringByReplacingOccurrencesOfString:[self.filesRootURL.path stringByAppendingString:@"/"] withString:@""];
     UILabel *pathLabel = (UILabel *)[[self.view viewWithTag:501] viewWithTag:503];
@@ -193,12 +203,16 @@
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"LY218FileCell" forIndexPath:indexPath];
+    if (cell.detailTextLabel == nil) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"LY218FileCell"];
     NSDictionary *item = self.filteredItems[indexPath.row];
     NSURL *url = item[@"url"];
     BOOL directory = [item[@"directory"] boolValue];
     cell.textLabel.text = url.lastPathComponent;
     cell.textLabel.font = [UIFont systemFontOfSize:17.0];
     cell.textLabel.textColor = [UIColor colorWithRed:0.10 green:0.20 blue:0.30 alpha:1.0];
+    cell.detailTextLabel.text = [self detailTextForItem:item];
+    cell.detailTextLabel.textColor = [UIColor grayColor];
+    cell.detailTextLabel.font = [UIFont systemFontOfSize:12.0];
     cell.accessoryType = directory ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     cell.imageView.image = [self iconForDirectory:directory];
@@ -279,7 +293,7 @@
         [sheet addAction:[UIAlertAction actionWithTitle:@"Rename" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self renameURL:selected.firstObject]; }]];
     }
     [sheet addAction:[UIAlertAction actionWithTitle:@"Duplicate" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self duplicateURLs:selected]; }]];
-    [sheet addAction:[UIAlertAction actionWithTitle:@"Move to parent folder" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self moveURLsToParent:selected]; }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"Move to folder…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { [self showDestinationFoldersForURLs:selected]; }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"Delete" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { [self confirmDeleteURLs:selected]; }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad) {
