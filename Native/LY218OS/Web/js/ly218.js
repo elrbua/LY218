@@ -1,3 +1,24 @@
+/* Native bridge: only explicit, validated Objective-C actions are accepted. */
+window.LY218Native = (function () {
+  var sequence = 0, callbacks = {};
+  function request(action, data, callback) {
+    var requestId = "ly218-" + (++sequence);
+    if (callback) callbacks[requestId] = callback;
+    if (!window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.ly218) {
+      if (callback) callback({ok:false,error:"native_bridge_unavailable"});
+      return requestId;
+    }
+    window.webkit.messageHandlers.ly218.postMessage({action:action,requestId:requestId,data:data || {}});
+    return requestId;
+  }
+  function receive(response) {
+    if (!response || !response.requestId) return;
+    var callback = callbacks[response.requestId];
+    if (callback) { delete callbacks[response.requestId]; callback(response); }
+  }
+  return {request:request,_receive:receive};
+}());
+
 (function(){
 var lang="en",current=null;
 function id(x){return document.getElementById(x)}
