@@ -1,0 +1,61 @@
+name: LY218 Native iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [native-ios-foundation]
+    paths:
+      - "Native/**"
+      - ".github/workflows/native-ios-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build LY218 OS (iOS / armv7 diagnostic)
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks
+          xcodebuild -list -project Native/LY218OS.xcodeproj
+
+      - name: Build armv7 device target without signing
+        id: native_build
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Native/LY218OS.xcodeproj \
+            -scheme "LY218 OS" \
+            -configuration Debug \
+            -sdk iphoneos \
+            ARCHS=armv7 \
+            VALID_ARCHS=armv7 \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee ly218-build.log
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ly218-native-build-diagnostics
+          path: ly218-build.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Report build result
+        if: steps.native_build.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "LY218 armv7 build did not complete. Review the uploaded build log."
+          exit 1
