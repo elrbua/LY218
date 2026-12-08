@@ -19,11 +19,11 @@ Apple identifies A1396 as the iPad 2 Wi-Fi + Cellular GSM model and documents it
 - UIKit window and navigation-controller shell.
 - Responsive NOVA-inspired native Home screen with live clock/date and six launch tiles.
 - Settings screen with locally persisted dark-mode and language preferences (full localization is not yet implemented).
-- Native Files module: app-sandbox storage, folder creation/navigation, document import, and Quick Look/document-interaction previews.
+- Native Files module: app-sandbox storage, folder creation/navigation, document import, Quick Look/document-interaction previews, current-folder search, multi-selection, rename, duplicate, move-to-parent, and confirmed deletion.
 - Native placeholder screens for PDF Reader, Media, and Cloud.
 - Browser tile opens an external website through the system URL handler; it is not an embedded browser engine.
 
-These are foundational source files, not a completed product. Dedicated PDF Reader, media playback, cloud integration, full localization, file deletion/renaming/search, icon assets, and further native equivalents of the NOVA visual design remain to be implemented and tested. The Files module source is committed but still requires a compatible Xcode build and iPad 2 verification.
+These are foundational source files, not a completed product. Dedicated PDF Reader, media playback, cloud integration, full localization, moving to arbitrary folders, richer file metadata/sorting, icon assets, and further native equivalents of the NOVA visual design remain to be implemented and tested. The Files module source is committed but still requires a compatible Xcode build and iPad 2 verification.
 
 ## Web preview
 - index.html — web preview entry point.
