@@ -229,6 +229,10 @@
     return image;
 }
 
+- (UITableViewCellEditingStyle)tableView:(UITableView *)tableView editingStyleForRowAtIndexPath:(NSIndexPath *)indexPath {
+    return UITableViewCellEditingStyleNone;
+}
+
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     NSDictionary *item = self.filteredItems[indexPath.row];
     if (tableView.editing) return;
@@ -245,16 +249,13 @@
 }
 
 - (void)toggleEditing {
-    BOOL editing = !self.tableView.editing;
-    [self.tableView setEditing:editing animated:YES];
-    [self.manageButton setTitle:editing ? @"Actions" : @"Manage" forState:UIControlStateNormal];
-    if (editing) [self.searchBar resignFirstResponder];
-    else [self.tableView reloadData];
-    if (editing) {
-        [self showSelectionActionsIfRequested:NO];
-    } else {
-        [self.manageButton setTitle:@"Manage" forState:UIControlStateNormal];
+    if (self.tableView.editing) {
+        [self showSelectionActionsIfRequested:YES];
+        return;
     }
+    [self.searchBar resignFirstResponder];
+    [self.tableView setEditing:YES animated:YES];
+    [self.manageButton setTitle:@"Actions" forState:UIControlStateNormal];
 }
 
 - (NSArray *)selectedURLs {
