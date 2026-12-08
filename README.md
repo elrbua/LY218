@@ -1,55 +1,39 @@
 # LY218 OS
 
-A lightweight, touch-first web home interface for the Apple iPad 2 (A1396), targeting iOS 9.3.5 and its legacy Safari/WebKit browser.
+LY218 OS is being developed as a **native iOS application** for Apple iPad 2 A1396 running iOS 9.3.5. The existing GitHub Pages/web interface is retained for visual preview and design review only; it is not the native runtime.
 
-## Current version
+## Native development track
+- Source folder: Native/LY218OS/
+- Language and UI framework: Objective-C and UIKit.
+- Intended device: iPad 2 A1396 (GSM), iOS 9.3.5.
+- UI reference: 1024 × 768, landscape-first, with portrait support.
+- Product name: **LY218 OS**. NOVA remains the visual design-system name.
 
-**LY218 OS 0.1** introduces the NOVA Design System 1.0 visual refresh. NOVA is the design-system name; the product and interface remain **LY218 OS**.
+## Toolchain baseline
+Apple's archived Xcode 7.3.1 release notes specify the iOS 9.3 SDK and require OS X 10.11 or later. This is the historical toolchain baseline to investigate for this target. The actual build host, signing identity, provisioning profile, and device installation path still need confirmation. See [Xcode 7.3.1 Release Notes](https://developer.apple.com/library/archive/documentation/Xcode/Conceptual/RN-Xcode-Archive/Chapters/xc7_release_notes.html).
 
-## NOVA Design System 1.0
+Apple identifies A1396 as the iPad 2 Wi-Fi + Cellular GSM model and documents its 1024 × 768 display and A5 chip: [Identify your iPad model](https://support.apple.com/en-us/108043), [iPad 2 technical specifications](https://support.apple.com/en-ie/111990).
 
-- Refined Liquid Glass visual language using translucent RGBA layers, restrained gradients, fine highlights, rounded surfaces, and soft shadows.
-- White, Ice Blue, and Silver palette with improved text contrast.
-- Landscape-first dashboard for the 1024 × 768 reference viewport, with a responsive portrait/mobile fallback.
-- Home dashboard includes a live local clock/date, a weather connection placeholder, Quick Apps, App Library entry point, and floating-style favourites dock.
-- Arabic RTL and English LTR layouts.
-- No backdrop-filter, CSS Grid, large UI frameworks, or continuous animation; styles remain conservative for legacy Safari and iPad 2 resources.
+## Current native foundation
+- UIApplication entry point and app delegate.
+- UIKit window and navigation-controller shell.
+- Native Home screen with clock and six app launch tiles.
+- Native module placeholder screens for PDF, Files, Media, Cloud, and Settings.
+- Browser tile opens an external website through the system URL handler; it is not an embedded browser engine.
 
-## Current modules and limitations
+These are foundational source files, not a completed product. PDF handling, file access, media playback, cloud integration, settings persistence, localization, icon assets, and native equivalents of the full NOVA visual design remain to be implemented and tested.
 
-- Browser is a link/search launcher and uses the browser engine supplied by iOS 9 Safari; it is not a replacement browser engine.
-- PDF, Files, Media, and Cloud remain prototypes until their functionality is implemented and verified.
-- Weather is explicitly marked not connected; no forecast or device sensor data is fabricated.
-- The web interface cannot read native battery or Wi-Fi status from Safari, so no simulated system battery/network readings are presented as real device status.
-- Device Test Lab and Demo Mode remain available under Settings.
+## Web preview
+- index.html — web preview entry point.
+- css/ly218.css — NOVA visual preview.
+- js/ly218.js — legacy Safari preview behavior.
 
-## Application files
+The web preview must not be represented as the native app or as proof of native functionality.
 
-- `index.html` — application entry point and LY218 OS home structure.
-- `css/ly218.css` — NOVA 1.0 visual system.
-- `js/ly218.js` — ES5 application behavior and modules.
+## Build and verification status
+No successful Xcode build, simulator run, signed installation, or physical iPad test has been recorded yet. Before producing an installable build, create/verify an Xcode project with an iOS 9.0 deployment target and the required 32-bit armv7 architecture, then build using a compatible historical Xcode/macOS environment. Confirm signing and provisioning separately.
 
-Open the project through Safari on the target iPad or serve the repository root as a static website. No build step is currently documented.
-
-## Target device and compatibility
-
-- Device: Apple iPad 2, model A1396
-- OS target: iOS 9.3.5 (13G36)
-- Reference viewport: 1024 × 768
-- Primary orientation: landscape; portrait remains usable where practical
-- Input: touch-first
-- Languages: Arabic (RTL) and English (LTR)
-
-JavaScript must remain ES5-compatible. CSS/browser features must be supported by legacy iOS 9 Safari/WebKit. Desktop testing does not establish physical-device compatibility; test on the actual iPad before claiming hardware verification.
-
-## Scope and safety
-
-LY218 OS is a browser-hosted interface, not an iOS replacement. It does not replace SpringBoard, the lock screen, or the boot process, and it does not modify firmware. Do not describe placeholder modules as functional features.
-
-## Repository workflow
-
-Read `AGENTS.md` before changing code. Preserve existing behavior, use relative asset paths, update CHANGELOG, and check compatibility before committing.
+Do not claim that LY218 replaces SpringBoard, iOS, the lock screen, or device firmware. It is a native application running within iOS and its normal sandbox and permissions.
 
 ## License
-
 No license has been selected. All rights remain with the respective rights holders unless a license is added explicitly.
